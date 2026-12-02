@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Submit data{% endblock %}
+{% block content %}
+<h1>Annual bond and tax data</h1>
+<ol class="progress" aria-label="Steps answered">
+  {% for k in path %}<li>{{ loop.index }}</li>{% endfor %}
+</ol>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" action="/survey" class="stack">
+  <fieldset>
+    <legend><h2>{{ step.prompt }}</h2></legend>
+    {% if step.help %}<p class="hint" id="help">{{ step.help }}</p>{% endif %}
+    {% if step.kind == 'choice' %}
+      {% for o in step.options %}
+      <div class="radio"><input type="radio" id="opt-{{ o }}" name="answer" value="{{ o }}" required><label for="opt-{{ o }}">{{ o|capitalize }}</label></div>
+      {% endfor %}
+    {% elif step.kind == 'yesno' %}
+      <div class="radio"><input type="radio" id="yes" name="answer" value="yes" required><label for="yes">Yes</label></div>
+      <div class="radio"><input type="radio" id="no" name="answer" value="no"><label for="no">No</label></div>
+    {% elif step.kind == 'upload' %}
+      <p><a href="/template/proceeds.xlsx">Download the Excel template</a>, fill it in, then upload it below.</p>
+    {% elif step.kind == 'form' %}
+      <p class="hint">In the full system this step is a data-entry form. The prototype demonstrates the branching only.</p>
+    {% else %}
+      <p>You have answered every question. Next: review any warnings and certify.</p>
+    {% endif %}
+  </fieldset>
+  {% if step.kind != 'done' %}<button type="submit">Continue</button>{% endif %}
+  <button type="submit" name="restart" value="1" class="secondary">Start over</button>
+</form>
+
+{% if step.kind == 'upload' %}
+<form method="post" action="/upload" enctype="multipart/form-data" class="stack">
+  <div class="field"><label for="file">Completed template (.xlsx or .csv, up to 5 MB)</label>
+    <input id="file" name="file" type="file" accept=".xlsx,.csv" required></div>
+  <button type="submit">Upload and check</button>
+</form>
+{% endif %}
+{% endblock %}
