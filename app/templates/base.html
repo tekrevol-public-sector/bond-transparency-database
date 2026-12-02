@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}School Bond Transparency{% endblock %} | Prototype</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site">
+    <div class="wrap">
+      <p class="brand"><a href="/">School Bond Transparency</a> <span class="tag">Prototype with sample data</span></p>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/">Search</a></li>
+          <li><a href="/reports">Reports</a></li>
+          {% if user_email %}
+          <li><a href="/survey">Submit data</a></li>
+          <li><form method="post" action="/logout"><button class="link" type="submit">Sign out</button></form></li>
+          {% else %}
+          <li><a href="/login">LEA sign-in</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site"><div class="wrap">
+    <p>All data shown is synthetic sample data for demonstration. Fiscal year (FY) runs September 1 to August 31; FY2025 tax data is tax year 2024.</p>
+  </div></footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
