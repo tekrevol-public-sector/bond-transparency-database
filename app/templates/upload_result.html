@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Upload result{% endblock %}
+{% block content %}
+<h1>Upload result</h1>
+{% if errors %}
+<div class="error" role="alert">
+  <h2>The file was not saved</h2>
+  <p>Fix these rows and upload the file again:</p>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% else %}
+<p class="notice" role="status">{{ rows }} row{{ '' if rows == 1 else 's' }} saved.</p>
+{% if findings %}
+<h2>Please review before you certify</h2>
+<ul class="findings">{% for f in findings %}<li class="{{ f.severity }}"><strong>{{ f.severity|capitalize }}:</strong> {{ f.message }} <span class="ref">({{ f.record_ref }})</span></li>{% endfor %}</ul>
+{% else %}<p>No warnings.</p>{% endif %}
+{% endif %}
+<p><a href="/survey">Back to the survey</a></p>
+{% endblock %}
