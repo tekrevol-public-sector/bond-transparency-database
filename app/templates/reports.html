@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports by geography, FY{{ fy }}</h1>
+<p><a href="/reports/statewide.csv?fy={{ fy }}">Download the statewide report (CSV)</a></p>
+<table>
+  <caption>Bond totals by Education Service Center region</caption>
+  <thead><tr><th scope="col">Region</th><th scope="col">LEAs reporting</th><th scope="col">Bonds authorized</th><th scope="col">Bonds issued (par)</th><th scope="col">Download</th></tr></thead>
+  <tbody>
+  {% for r in regions %}{% set t = totals.get(r.region_number) %}
+  <tr>
+    <th scope="row">Region {{ r.region_number }} ({{ r.headquarters_city }})</th>
+    <td>{{ t.leas|int if t else 0 }}</td>
+    <td>{{ (t.authorized if t else 0)|money }}</td>
+    <td>{{ (t.issued if t else 0)|money }}</td>
+    <td><a href="/reports/region-{{ r.region_number }}.csv?fy={{ fy }}">CSV<span class="visually-hidden"> for region {{ r.region_number }}</span></a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
