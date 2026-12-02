@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ lea.name }}{% endblock %}
+{% block content %}
+<p><a href="/">Back to search</a></p>
+<h1>{{ lea.name }}</h1>
+<dl class="facts">
+  <dt>CDN</dt><dd>{{ lea.cdn }}</dd>
+  <dt>Type</dt><dd>{{ lea.lea_type|capitalize }}</dd>
+  <dt>ESC region</dt><dd>{{ lea.esc_region }}</dd>
+  <dt>Reporting year</dt><dd>FY{{ fy }} (tax year {{ ty }})</dd>
+</dl>
+
+{% if request.query_params.get('submitted') %}
+<p class="notice" role="status">Thank you. Your correction request has been sent to TEA for review.</p>
+{% endif %}
+
+{% if not sub %}
+<p>No data has been reported for FY{{ fy }}.</p>
+{% else %}
+<h2>Bond elections</h2>
+{% if sub.elections %}
+{% for e in sub.elections %}
+<section class="card">
+  <h3>Proposition {{ e.proposition_label }}, {{ e.election_date.strftime('%B %-d, %Y') }}</h3>
+  <p><strong>Ballot language:</strong> {{ e.ballot_language }}</p>
+  <table>
+    <caption class="visually-hidden">Election summary</caption>
+    <tbody>
+      <tr><th scope="row">Principal amount</th><td>{{ e.principal_amount|money }}</td></tr>
+      <tr><th scope="row">Projected I&amp;S tax rate (per $100)</th><td>{{ e.projected_is_rate|rate }}</td></tr>
+      <tr><th scope="row">Votes for</th><td>{{ "{:,}".format(e.votes_for) if e.votes_for is not none else "" }}</td></tr>
+      <tr><th scope="row">Votes against</th><td>{{ "{:,}".format(e.votes_against) if e.votes_against is not none else "" }}</td></tr>
+      <tr><th scope="row">Result</th><td>{{ e.result|capitalize }}</td></tr>
+    </tbody>
+  </table>
+  {% if e.projects %}
+  <h4>Projects to be funded</h4>
+  <table>
+    <thead><tr><th scope="col">Project</th><th scope="col">Type</th><th scope="col">Budget</th><th scope="col">Size (sq ft)</th></tr></thead>
+    <tbody>{% for p in e.projects %}<tr><td>{{ p.name }}</td><td>{{ p.project_type }}</td><td>{{ p.budget|money }}</td><td>{{ "{:,}".format(p.size_sq_ft|int) if p.size_sq_ft else "" }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+{% endfor %}
+{% else %}<p>None reported.</p>{% endif %}
+
+<h2>Bonds issued and use of proceeds</h2>
+{% if sub.issues %}
+{% for i in sub.issues %}
+<section class="card">
+  <h3>Issued {{ i.issue_date.strftime('%B %-d, %Y') }}: {{ i.par_amount|money }}</h3>
+  <p>I&amp;S tax rate increase from this issue: {{ i.is_rate_increase|rate }} per $100</p>
+  <table>
+    <thead><tr><th scope="col">Description</th><th scope="col">FASRG fund-function-object</th><th scope="col">Amount</th></tr></thead>
+    <tbody>{% for p in i.proceeds %}<tr><td>{{ p.description }}</td><td>{{ p.fasrg_fund }}-{{ p.fasrg_function }}-{{ p.fasrg_object }}</td><td>{{ p.amount|money }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endfor %}
+{% else %}<p>None reported.</p>{% endif %}
+
+{% if lea.lea_type == 'district' %}
+<h2>Maintenance and operations (M&amp;O) tax rate</h2>
+{% if sub.mo_actions %}
+<table>
+  <thead><tr><th scope="col">Proposed rate</th><th scope="col">Adopted rate</th><th scope="col">Voter-approval election</th></tr></thead>
+  <tbody>{% for m in sub.mo_actions %}<tr><td>{{ m.proposed_rate|rate }}</td><td>{{ m.adopted_rate|rate }}</td><td>{{ m.result|capitalize if m.election_date else "None" }}</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p>None reported.</p>{% endif %}
+{% endif %}
+{% endif %}
+
+<h2 id="correction">Propose a correction</h2>
+<p>If something on this page is wrong, tell us what should change. TEA reviews every request.</p>
+<form method="post" action="/lea/{{ lea.cdn }}/corrections" class="stack">
+  <input type="hidden" name="fy" value="{{ fy }}">
+  <div class="field"><label for="field_path">Which item is wrong?</label>
+    <input id="field_path" name="field_path" required maxlength="120" placeholder="For example: Proposition A votes for"></div>
+  <div class="field"><label for="proposed_value">Correct value</label>
+    <input id="proposed_value" name="proposed_value" required maxlength="2000"></div>
+  <div class="field"><label for="justification">Source or reason</label>
+    <textarea id="justification" name="justification" required rows="3" maxlength="4000"></textarea></div>
+  <div class="field"><label for="requester_email">Your email</label>
+    <input id="requester_email" name="requester_email" type="email" required autocomplete="email"></div>
+  <button type="submit">Send correction request</button>
+</form>
+{% endblock %}
