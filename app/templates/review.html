@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Correction requests{% endblock %}
+{% block content %}
+<h1>Correction requests</h1>
+{% if not items %}<p>No requests.</p>{% endif %}
+{% for c in items %}
+<section class="card">
+  <h2>{{ c.cdn }}, FY{{ c.fy }}: {{ c.field_path }}</h2>
+  <p><strong>Proposed value:</strong> {{ c.proposed_value }}</p>
+  <p><strong>Source or reason:</strong> {{ c.justification }}</p>
+  <p><strong>Status:</strong> {{ c.status }}</p>
+  {% if c.status == 'open' %}
+  <form method="post" action="/review/{{ c.id }}" class="inline">
+    <button name="decision" value="accepted" type="submit">Accept</button>
+    <button name="decision" value="rejected" type="submit" class="secondary">Reject</button>
+  </form>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}
