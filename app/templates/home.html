@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<h1>Find a school district or charter school</h1>
+<p>Search bonds, tax rates, elections and bond-funded projects reported by Texas local education agencies (LEAs).</p>
+
+<form class="search" method="get" action="/" role="search">
+  <div class="field">
+    <label for="q">LEA name or county-district number (CDN)</label>
+    <input id="q" name="q" type="search" value="{{ q }}" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="region">Education Service Center region</label>
+    <select id="region" name="region">
+      <option value="">All regions</option>
+      {% for r in regions %}
+      <option value="{{ r.region_number }}" {% if region == r.region_number %}selected{% endif %}>Region {{ r.region_number }} ({{ r.headquarters_city }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit">Search</button>
+</form>
+
+{% if q or region %}
+<h2 id="results">{{ results|length }} result{{ '' if results|length == 1 else 's' }}</h2>
+{% if results %}
+<table>
+  <caption class="visually-hidden">Search results</caption>
+  <thead><tr><th scope="col">Name</th><th scope="col">CDN</th><th scope="col">Type</th><th scope="col">ESC region</th></tr></thead>
+  <tbody>
+  {% for l in results %}
+  <tr><td><a href="/lea/{{ l.cdn }}">{{ l.name }}</a></td><td>{{ l.cdn }}</td><td>{{ l.lea_type|capitalize }}</td><td>{{ l.esc_region }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+
+<h2>Map</h2>
+<p id="map-help">The map shows the same LEAs as the search. Every LEA on the map is also listed in the search results, so the map is not needed to use the site.</p>
+<div id="map" role="region" aria-label="Map of LEAs" aria-describedby="map-help"></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/map.js"></script>
+{% endblock %}
